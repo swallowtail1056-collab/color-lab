@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>ジェニーのカラーラボ｜Jenny's Color Lab</title>
+<link rel="icon" href="img/jenny-face.webp">
+<style>
+:root{--bg:#fdf3ea;--ink:#3b2a1e;--muted:#7a6656;--pink:#f07aa6;--pink-d:#d9548a;--line:#efdccc;--glass:rgba(255,255,255,.55)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:linear-gradient(#fff6ee,#fde7d6);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
+#app{max-width:560px;margin:0 auto;min-height:100%;padding:env(safe-area-inset-top) 14px 20px;position:relative}
+.screen{display:none}.screen.active{display:block}
+button{font:inherit;cursor:pointer}
+.btn{display:block;width:100%;border:none;border-radius:18px;padding:14px;font-size:18px;font-weight:800;color:#fff;background:var(--pink);box-shadow:0 4px 0 var(--pink-d);margin:10px 0}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pink-d)}
+.btn.sub{background:#fff;color:var(--pink-d);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn small{display:block;font-size:13px;font-weight:600;opacity:.9}
+/* home */
+.title{text-align:center;padding-top:18px}
+.title h1{margin:4px 0 0;font-size:28px;color:var(--pink-d);letter-spacing:.02em}
+.title p{margin:0;color:var(--muted);font-size:14px}
+.hero{display:block;width:200px;margin:6px auto 0;filter:drop-shadow(0 6px 8px rgba(120,60,30,.15))}
+.lang{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:14px;border:2px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
+/* game */
+.bar{display:flex;align-items:center;gap:8px;padding:10px 0 4px}
+.back{border:none;background:none;font-size:30px;color:var(--pink-d);padding:0 4px;line-height:1}
+.bar .ttl{flex:1;font-weight:800;font-size:17px}
+.stat{font-size:13px;color:var(--muted);text-align:right;line-height:1.3}
+.talk{display:flex;align-items:center;gap:8px;margin:4px 0 6px;min-height:52px}
+.talk img{width:46px;height:46px;border-radius:50%;background:#fff;border:2px solid var(--line);flex-shrink:0;object-fit:cover}
+.talk .bub{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 12px;font-size:14px;min-height:36px;display:flex;align-items:center}
+#board{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;padding:26px 4px 10px;min-height:340px;align-content:center}
+.tube{position:relative;width:var(--tw,46px);height:calc(var(--tw,46px)*3.8);transition:transform .18s}
+.tube .glass{position:absolute;inset:0;border:3px solid rgba(120,90,80,.45);border-top:none;border-radius:0 0 24px 24px;background:var(--glass);overflow:hidden;display:flex;flex-direction:column-reverse;padding:3px 3px 4px}
+.tube::before{content:"";position:absolute;left:-5px;right:-5px;top:-4px;height:8px;border-radius:6px;background:rgba(120,90,80,.45)}
+.seg{height:25%;flex-shrink:0;transition:background .2s}
+.seg:first-child{border-radius:0 0 18px 18px}
+.tube.sel{transform:translateY(-22px)}
+.tube.done .glass{border-color:#5fbf7f}
+.tube.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.tool{border:2px solid var(--line);background:#fff;border-radius:16px;padding:8px 2px;font-size:12px;font-weight:700;color:var(--ink)}
+.tool b{display:block;font-size:22px}
+.tool:disabled{opacity:.4}
+/* win */
+.modal{position:fixed;inset:0;background:rgba(60,30,20,.35);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal.show{display:flex}
+.card{background:#fff;border-radius:24px;padding:20px;text-align:center;width:100%;max-width:360px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.card img{width:140px}
+.card h2{margin:4px 0;color:var(--pink-d)}
+.card .res{font-size:15px;color:var(--muted)}
+.card .best{font-size:13px;color:var(--pink-d);font-weight:700;min-height:1.2em}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ホーム -->
+<section id="home" class="screen active">
+  <button class="lang" id="langBtn">English</button>
+  <div class="title">
+    <img class="hero" src="img/jenny.webp" alt="">
+    <h1 data-t="title"></h1>
+    <p data-t="sub"></p>
+  </div>
+  <div style="margin-top:14px">
+    <button class="btn" id="playBtn"></button>
+    <button class="btn sub" id="dailyBtn"></button>
+  </div>
+  <p class="note" data-t="proto"></p>
+</section>
+
+<!-- ゲーム -->
+<section id="game" class="screen">
+  <div class="bar">
+    <button class="back" id="backBtn" aria-label="back">‹</button>
+    <div class="ttl" id="gTitle"></div>
+    <div class="stat"><span id="gMoves"></span><br><span id="gTime"></span></div>
+  </div>
+  <div class="talk"><img src="img/jenny-face.webp" alt=""><div class="bub" id="talk"></div></div>
+  <div id="board"></div>
+  <div class="tools">
+    <button class="tool" id="undoBtn"><b>↶</b><span id="undoTxt"></span></button>
+    <button class="tool" id="hintBtn"><b>💡</b><span id="hintTxt"></span></button>
+    <button class="tool" id="addBtn"><b>＋</b><span id="addTxt"></span></button>
+    <button class="tool" id="restartBtn"><b>⟲</b><span data-t="restart"></span></button>
+  </div>
+</section>
+
+</div>
+
+<div class="modal" id="win">
+  <div class="card">
+    <img src="img/jenny.webp" alt="">
+    <h2 data-t="clear"></h2>
+    <div class="res" id="winRes"></div>
+    <div class="best" id="winBest"></div>
+    <button class="btn" id="nextBtn"></button>
+    <button class="btn sub" id="homeBtn" data-t="home"></button>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+(function(){
+'use strict';
+var CAP = 4;
+var COLORS = ['#ef4b5f','#3d8bff','#f7c531','#3cc47c','#a259e6','#ff8a3d','#38c9d6','#ff7fbf','#8b5a3c','#9aa5b1','#1f3b8f','#b6e04a'];
+
+// ===== 言語 =====
+var T = {
+ ja:{title:'ジェニーのカラーラボ',sub:'色をそろえる試験管パズル',play:'ステージ',daily:'今日のパズル',dailySub:'みんな同じ問題・ランキングは準備中',proto:'試作版です。進み具合はこの端末に保存されます。',
+   level:'ステージ',moves:'手数',undo:'もどす',hint:'ヒント',add:'試験管',restart:'やり直し',clear:'クリア！',next:'次のステージ',home:'ホームへ',again:'もう一回',
+   hi:['色を1つの試験管にそろえてね！','上の色が同じなら、注げるよ','空の試験管をうまく使ってね'],
+   noPour:'そこには注げないよ','hintMsg':'この2本を見てみて！','stuck':'動かせる手がないみたい…「もどす」か「やり直し」を使ってね',
+   noHint:'ヒントが見つからないよ。少しもどしてみて',winMsg:'すごい！完ぺきな実験だね！',
+   res:function(m,t){return m+'手・'+t},best:function(m,t){return '今日のベスト：'+m+'手・'+t},newBest:'自己ベスト更新！',dailyT:function(d){return '今日のパズル '+d}},
+ en:{title:"Jenny's Color Lab",sub:'A test-tube color sorting puzzle',play:'Levels',daily:"Today's Puzzle",dailySub:'Same puzzle for everyone · Rankings coming soon',proto:'Prototype. Progress is saved on this device.',
+   level:'Level',moves:'Moves',undo:'Undo',hint:'Hint',add:'Tube',restart:'Restart',clear:'Clear!',next:'Next level',home:'Home',again:'Play again',
+   hi:['Sort each color into its own tube!','You can pour onto the same color.','Empty tubes are your best friends.'],
+   noPour:"Can't pour there!",hintMsg:'Try these two tubes!',stuck:'No moves left… try Undo or Restart.',
+   noHint:"I can't find a hint. Try undoing a bit.",winMsg:'Amazing! A perfect experiment!',
+   res:function(m,t){return m+' moves · '+t},best:function(m,t){return "Today's best: "+m+' moves · '+t},newBest:'New personal best!',dailyT:function(d){return "Today's Puzzle "+d}}
+};
+var store = {get:function(k,d){try{var v=localStorage.getItem('jcl_'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+             set:function(k,v){try{localStorage.setItem('jcl_'+k,JSON.stringify(v));}catch(e){}}};
+var lang = store.get('lang', (navigator.language||'ja').indexOf('ja')===0?'ja':'en');
+function t(k){return T[lang][k];}
+function $(id){return document.getElementById(id);}
+
+// ===== 乱数（同じ種なら同じ問題） =====
+function hashStr(s){var h=1779033703^s.length;for(var i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return h>>>0;}
+function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+// ===== パズルのルール =====
+function top(tb){return tb[tb.length-1];}
+function runLen(tb){var c=top(tb),n=0;for(var i=tb.length-1;i>=0&&tb[i]===c;i--)n++;return n;}
+function uniformFull(tb){return tb.length===CAP&&runLen(tb)===CAP;}
+function canPour(s,a,b){var A=s[a],B=s[b];if(a===b||!A.length||B.length>=CAP)return false;return !B.length||top(B)===top(A);}
+function doPour(s,a,b){var n=Math.min(runLen(s[a]),CAP-s[b].length);for(var i=0;i<n;i++)s[b].push(s[a].pop());return n;}
+function solved(s){return s.every(function(tb){return !tb.length||uniformFull(tb);});}
+function clone(s){return s.map(function(tb){return tb.slice();});}
+function key(s){return s.map(function(tb){return tb.join(',');}).sort().join('|');}
+
+// 解けるかどうか調べる（深さ優先探索）。解ければ手順を返す
+function solve(start, limit){
+  limit=limit||60000;
+  var seen={},nodes=0,path=[];
+  function moves(s){
+    var out=[];
+    for(var a=0;a<s.length;a++){
+      var A=s[a];if(!A.length||uniformFull(A))continue;
+      var rl=runLen(A),emptyTried=false;
+      for(var b=0;b<s.length;b++){
+        if(!canPour(s,a,b))continue;
+        if(!s[b].length){ if(rl===A.length||emptyTried)continue; emptyTried=true; }
+        out.push([a,b]);
+      }
+    }
+    // 同じ色に注ぐ手を先に試す
+    out.sort(function(x,y){return (s[y[1]].length?1:0)-(s[x[1]].length?1:0);});
+    return out;
+  }
+  function dfs(s){
+    if(solved(s))return true;
+    if(++nodes>limit)return false;
+    var k=key(s);if(seen[k])return false;seen[k]=1;
+    var ms=moves(s);
+    for(var i=0;i<ms.length;i++){
+      var n=clone(s);doPour(n,ms[i][0],ms[i][1]);path.push(ms[i]);
+      if(dfs(n))return true;
+      path.pop();if(nodes>limit)return false;
+    }
+    return false;
+  }
+  return dfs(clone(start))?path.slice():null;
+}
+
+function levelSpec(lv){var c=Math.min(3+Math.floor((lv-1)/3),11);return {colors:c,empty:2};}
+function generate(seedStr,spec){
+  var r=rng(hashStr(seedStr));
+  for(var tries=0;tries<200;tries++){
+    var balls=[];for(var c=0;c<spec.colors;c++)for(var k=0;k<CAP;k++)balls.push(c);
+    for(var i=balls.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var x=balls[i];balls[i]=balls[j];balls[j]=x;}
+    var s=[];for(c=0;c<spec.colors;c++)s.push(balls.slice(c*CAP,c*CAP+CAP));
+    if(s.some(uniformFull))continue;
+    for(i=0;i<spec.empty;i++)s.push([]);
+    if(solve(s,40000))return s;
+  }
+  return null;
+}
+
+// ===== 状態 =====
+var G={mode:'level',lv:1,start:null,s:null,hist:[],sel:-1,moves:0,t0:0,timer:null,undo:5,hint:3,added:false,over:false,dateStr:''};
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function fmt(ms){var s=Math.floor(ms/1000);return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
+
+function startGame(mode){
+  G.mode=mode;G.dateStr=todayStr();
+  var seed,spec;
+  if(mode==='daily'){seed='daily-'+G.dateStr;spec={colors:8,empty:2};}
+  else{G.lv=store.get('lv',1);seed='level-'+G.lv;spec=levelSpec(G.lv);}
+  G.start=generate(seed,spec);G.s=clone(G.start);G.hist=[];G.sel=-1;G.moves=0;G.undo=5;G.hint=3;G.added=false;G.over=false;
+  G.t0=Date.now();clearInterval(G.timer);G.timer=setInterval(tick,500);
+  show('game');say(t('hi')[Math.floor(Math.random()*3)]);render();
+}
+function tick(){ if(!G.over) $('gTime').textContent=fmt(Date.now()-G.t0); }
+
+// ===== 表示 =====
+function show(id){document.querySelectorAll('.screen').forEach(function(e){e.classList.toggle('active',e.id===id);});}
+function say(m){$('talk').textContent=m;}
+function render(){
+  $('gTitle').textContent=G.mode==='daily'?t('dailyT')(G.dateStr.slice(5).replace('-','/')):t('level')+' '+G.lv;
+  $('gMoves').textContent=t('moves')+' '+G.moves;tick();
+  $('undoTxt').textContent=t('undo')+' '+G.undo;$('hintTxt').textContent=t('hint')+' '+G.hint;$('addTxt').textContent=t('add')+(G.added?' 0':' 1');
+  $('undoBtn').disabled=!G.hist.length||G.undo<=0;$('hintBtn').disabled=G.hint<=0;$('addBtn').disabled=G.added;
+  var b=$('board');b.innerHTML='';
+  // 試験管が多いときは細くして、2段にきれいに並べる
+  var n=G.s.length,cols=n<=6?n:Math.ceil(n/2),tw=cols>=7?38:46,gap=cols>=7?8:10;
+  b.style.maxWidth=(cols*(tw+gap))+'px';b.style.margin='0 auto';b.style.columnGap=gap+'px';
+  b.style.setProperty('--tw',tw+'px');
+  G.s.forEach(function(tb,i){
+    var d=document.createElement('div');d.className='tube'+(i===G.sel?' sel':'')+(uniformFull(tb)?' done':'');
+    var g=document.createElement('div');g.className='glass';
+    tb.forEach(function(c){var sg=document.createElement('div');sg.className='seg';sg.style.background=COLORS[c];g.appendChild(sg);});
+    d.appendChild(g);d.addEventListener('click',function(){tap(i);});b.appendChild(d);
+  });
+}
+function shake(i){var el=$('board').children[i];if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
+
+// ===== 操作 =====
+function tap(i){
+  if(G.over)return;
+  if(G.sel<0){ if(G.s[i].length){G.sel=i;render();} return; }
+  if(G.sel===i){G.sel=-1;render();return;}
+  if(canPour(G.s,G.sel,i)){
+    G.hist.push(clone(G.s));doPour(G.s,G.sel,i);G.moves++;G.sel=-1;render();
+    if(solved(G.s))return win();
+    if(!anyMove())say(t('stuck'));
+  }else{
+    if(G.s[i].length){G.sel=i;render();}else{shake(i);say(t('noPour'));}
+  }
+}
+function anyMove(){for(var a=0;a<G.s.length;a++)for(var b=0;b<G.s.length;b++)if(canPour(G.s,a,b)&&!(uniformFull(G.s[a])))return true;return false;}
+$('undoBtn').onclick=function(){if(!G.hist.length||G.undo<=0)return;G.s=G.hist.pop();G.undo--;G.sel=-1;G.moves++;render();};
+$('restartBtn').onclick=function(){G.s=clone(G.start);if(G.added)G.s.push([]);G.hist=[];G.sel=-1;render();};
+$('addBtn').onclick=function(){if(G.added)return;G.added=true;G.s.push([]);G.hist=[];render();};
+$('hintBtn').onclick=function(){
+  if(G.hint<=0)return;
+  var p=solve(G.s,60000);
+  if(!p||!p.length){say(t('noHint'));return;}
+  G.hint--;G.sel=p[0][0];render();say(t('hintMsg'));
+  var to=$('board').children[p[0][1]];if(to){to.classList.add('sel');setTimeout(function(){render();},900);}
+};
+$('backBtn').onclick=function(){clearInterval(G.timer);show('home');homeText();};
+
+// ===== クリア =====
+function win(){
+  G.over=true;clearInterval(G.timer);var ms=Date.now()-G.t0;
+  $('winRes').textContent=t('res')(G.moves,fmt(ms));
+  var bestTxt='';
+  if(G.mode==='daily'){
+    var k='daily_'+G.dateStr,b=store.get(k,null);
+    if(!b||G.moves<b.m||(G.moves===b.m&&ms<b.t)){store.set(k,{m:G.moves,t:ms});bestTxt=t('newBest');}
+    else bestTxt=t('best')(b.m,fmt(b.t));
+    $('nextBtn').textContent=t('again');
+  }else{
+    store.set('lv',G.lv+1);$('nextBtn').textContent=t('next');
+  }
+  $('winBest').textContent=bestTxt;say(t('winMsg'));
+  setTimeout(function(){$('win').classList.add('show');confetti();},350);
+}
+$('nextBtn').onclick=function(){$('win').classList.remove('show');startGame(G.mode);};
+$('homeBtn').onclick=function(){$('win').classList.remove('show');show('home');homeText();};
+
+function confetti(){
+  var c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  var ps=[];for(var i=0;i<90;i++)ps.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*3,r:4+Math.random()*4,c:COLORS[i%8],a:Math.random()*6});
+  var f=0;(function loop(){x.clearRect(0,0,c.width,c.height);ps.forEach(function(p){p.y+=p.v;p.a+=.1;x.fillStyle=p.c;x.fillRect(p.x+Math.sin(p.a)*8,p.y,p.r,p.r*1.6);});if(++f<160)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height);})();
+}
+
+// ===== ホーム =====
+function homeText(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t(e.getAttribute('data-t'));});
+  $('playBtn').innerHTML=t('play')+'<small>'+t('level')+' '+store.get('lv',1)+'</small>';
+  $('dailyBtn').innerHTML=t('daily')+'<small>'+t('dailySub')+'</small>';
+  $('langBtn').textContent=lang==='ja'?'English':'日本語';
+}
+$('langBtn').onclick=function(){lang=lang==='ja'?'en':'ja';store.set('lang',lang);homeText();};
+$('playBtn').onclick=function(){startGame('level');};
+$('dailyBtn').onclick=function(){startGame('daily');};
+homeText();
+
+// テスト用に公開（ブラウザのコンソールから確認できるように）
+window.__JCL={generate:generate,solve:solve,levelSpec:levelSpec,G:G,tap:tap};
+})();
+</script>
+</body>
+</html>
