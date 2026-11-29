@@ -8,8 +8,18 @@
 <style>
 :root{--bg:#fdf3ea;--ink:#3b2a1e;--muted:#7a6656;--pink:#f07aa6;--pink-d:#d9548a;--line:#efdccc;--glass:rgba(255,255,255,.55)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;background:linear-gradient(#fff6ee,#fde7d6);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
-#app{max-width:560px;margin:0 auto;min-height:100%;padding:env(safe-area-inset-top) 14px 20px;position:relative}
+html,body{margin:0;height:100%;background:#2a2050;color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
+#app{max-width:560px;margin:0 auto;min-height:100%;padding:env(safe-area-inset-top) 14px 20px;position:relative;z-index:1}
+/* 背景：パララックスで奥行きを出す */
+#bgwrap{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#bgimg{position:absolute;inset:-6%;background:url(img/lab-bg.webp) center/cover no-repeat;transform:translate3d(var(--px,0),var(--py,0),0) scale(1.04);transition:transform .25s ease-out;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{from{background-position:48% 50%}to{background-position:52% 48%}}
+#moonlight{position:absolute;left:10%;right:10%;top:4%;height:55%;background:radial-gradient(ellipse at 50% 22%,rgba(255,240,190,.32),rgba(200,170,255,.10) 40%,transparent 70%);mix-blend-mode:screen;animation:flick 6s ease-in-out infinite;transform:translate3d(calc(var(--px,0)*.5),calc(var(--py,0)*.5),0)}
+@keyframes flick{0%,100%{opacity:.75}50%{opacity:1}}
+#vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(20,8,40,.55) 100%)}
+#motes{position:absolute;inset:0;transform:translate3d(calc(var(--px,0)*-1.6),calc(var(--py,0)*-1.6),0);transition:transform .25s ease-out}
+.mote{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff8d0 0,rgba(255,220,120,.9) 35%,rgba(255,200,80,0) 70%);animation:float var(--d,12s) linear infinite;opacity:0}
+@keyframes float{0%{transform:translate(0,0);opacity:0}10%{opacity:var(--o,.8)}50%{transform:translate(var(--sx,20px),-45vh)}90%{opacity:var(--o,.8)}100%{transform:translate(calc(var(--sx,20px)*-1),-90vh);opacity:0}}
 .screen{display:none}.screen.active{display:block}
 button{font:inherit;cursor:pointer}
 .btn{display:block;width:100%;border:none;border-radius:18px;padding:14px;font-size:18px;font-weight:800;color:#fff;background:var(--pink);box-shadow:0 4px 0 var(--pink-d);margin:10px 0}
@@ -19,28 +29,67 @@ button{font:inherit;cursor:pointer}
 /* home */
 .title{text-align:center;padding-top:18px}
 .title h1{margin:4px 0 0;font-size:28px;color:var(--pink-d);letter-spacing:.02em}
-.title p{margin:0;color:var(--muted);font-size:14px}
+.title p{margin:0;color:#fff;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.title h1{color:#ffd1e6;text-shadow:0 2px 0 #b8336f,0 0 16px rgba(255,150,200,.8)}
+.plate{margin:-8px auto 0;max-width:330px;background:rgba(40,25,80,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:8px 12px 10px}
+.potcount{display:inline-block;margin-top:6px;background:rgba(255,255,255,.88);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;color:var(--pink-d)}
 .duo{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin-top:6px}.duo img{height:230px;filter:drop-shadow(0 6px 8px rgba(120,60,30,.15))}
 .lang{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:14px;border:2px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--muted)}
-.note{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
+.note{font-size:12px;color:#fff;opacity:.85;text-align:center;margin-top:12px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .lang.snd{right:auto;left:14px}
 .sndg{border:2px solid var(--line);background:#fff;border-radius:99px;width:38px;height:34px;font-size:16px;padding:0}
 /* game */
 .bar{display:flex;align-items:center;gap:8px;padding:10px 0 4px}
-.back{border:none;background:none;font-size:30px;color:var(--pink-d);padding:0 4px;line-height:1}
-.bar .ttl{flex:1;font-weight:800;font-size:17px}
-.stat{font-size:13px;color:var(--muted);text-align:right;line-height:1.3}
+.back{border:none;background:rgba(255,255,255,.85);border-radius:50%;width:36px;height:36px;font-size:26px;color:var(--pink-d);padding:0 0 3px;line-height:1}
+.bar .ttl{flex:1;font-weight:800;font-size:17px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.stat{font-size:13px;color:#fff;text-align:right;line-height:1.3;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .talk{display:flex;align-items:center;gap:8px;margin:4px 0 6px;min-height:52px}
 .talk img{width:46px;height:46px;border-radius:50%;background:#fff;border:2px solid var(--line);flex-shrink:0;object-fit:cover}
 .talk .bub{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 12px;font-size:14px;min-height:36px;display:flex;align-items:center}
-#board{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;padding:26px 4px 10px;min-height:340px;align-content:center}
-.tube{position:relative;width:var(--tw,46px);height:calc(var(--tw,46px)*3.8);transition:transform .18s}
-.tube .glass{position:absolute;inset:0;border:3px solid rgba(120,90,80,.45);border-top:none;border-radius:0 0 24px 24px;background:var(--glass);overflow:hidden;display:flex;flex-direction:column-reverse;padding:3px 3px 4px}
-.tube::before{content:"";position:absolute;left:-5px;right:-5px;top:-4px;height:8px;border-radius:6px;background:rgba(120,90,80,.45)}
-.seg{height:25%;flex-shrink:0;transition:background .2s}
-.seg:first-child{border-radius:0 0 18px 18px}
-.tube.sel{transform:translateY(-22px)}
-.tube.done .glass{border-color:#5fbf7f}
+/* 実験台（暗めのパネルで色を引き立てる） */
+#stage{position:relative;margin:4px -4px 0;border-radius:26px;padding:8px 6px 18px;
+  background:linear-gradient(180deg,rgba(60,40,120,.38),rgba(25,15,60,.55));backdrop-filter:blur(5px) saturate(1.2);-webkit-backdrop-filter:blur(5px) saturate(1.2);border:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.15),inset 0 -10px 30px rgba(0,0,0,.35),0 10px 24px rgba(40,20,80,.25);overflow:hidden}
+#stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.18) 0 2px,transparent 3px),radial-gradient(circle at 82% 12%,rgba(255,255,255,.22) 0 2px,transparent 3px),
+  radial-gradient(circle at 70% 70%,rgba(255,255,255,.12) 0 2px,transparent 3px),radial-gradient(circle at 25% 80%,rgba(255,255,255,.15) 0 1.5px,transparent 3px),
+  radial-gradient(circle at 50% 40%,rgba(255,200,255,.10),transparent 60%)}
+#flaskBox{position:relative;text-align:center;height:176px;margin-top:2px}
+#flask{height:148px;overflow:visible;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+#flask.glow{animation:fglow 1.4s ease-in-out infinite}
+@keyframes fglow{0%,100%{filter:drop-shadow(0 0 8px rgba(255,240,150,.9)) hue-rotate(0)}50%{filter:drop-shadow(0 0 22px rgba(255,200,255,1)) hue-rotate(40deg)}}
+.flayer{transform-box:fill-box;transform-origin:50% 100%}
+.flayer.new{animation:fgrow .7s ease-out}
+@keyframes fgrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.fb{animation:fbub 1.6s ease-in infinite}
+@keyframes fbub{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-60px);opacity:0}}
+#potName{display:inline-block;margin-top:2px;font-size:12px;font-weight:700;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:2px 12px}
+#board{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:34px 10px;padding:22px 4px 6px;min-height:280px;align-content:center}
+.tube{position:relative;width:var(--tw,46px);height:calc(var(--tw,46px)*3.9);transition:transform .2s cubic-bezier(.3,1.4,.6,1),filter .2s;cursor:pointer}
+/* 影 */
+.tube::after{content:"";position:absolute;left:8%;right:8%;bottom:-12px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent);z-index:0}
+/* 口のふち（つやのあるリング） */
+.rim{position:absolute;left:-6px;right:-6px;top:-6px;height:11px;border-radius:50%;z-index:4;
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(220,235,255,.55) 60%,rgba(255,255,255,.8));box-shadow:0 1px 2px rgba(0,0,0,.25),inset 0 -1px 2px rgba(120,140,200,.4)}
+.glass{position:absolute;inset:0;z-index:1;border-radius:0 0 calc(var(--tw,46px)/2) calc(var(--tw,46px)/2);
+  border:2px solid rgba(255,255,255,.6);border-top:none;
+  background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 28%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.16));
+  box-shadow:inset 0 -8px 14px rgba(255,255,255,.12),inset 3px 0 6px rgba(255,255,255,.12);overflow:hidden;padding:0 3px 3px}
+.liquid{position:absolute;left:3px;right:3px;bottom:3px;top:8%;display:flex;flex-direction:column-reverse;
+  border-radius:0 0 calc(var(--tw,46px)/2 - 3px) calc(var(--tw,46px)/2 - 3px);overflow:hidden}
+.seg{position:relative;height:25%;flex-shrink:0}
+.seg.surf::before{content:"";position:absolute;left:0;right:0;top:-4px;height:8px;border-radius:50%;background:var(--hi);opacity:.95}
+/* ガラスのハイライト（立体感） */
+.shine{position:absolute;z-index:3;left:16%;top:7%;bottom:12%;width:13%;border-radius:10px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.25) 45%,rgba(255,255,255,.08))}
+.shine2{position:absolute;z-index:3;right:14%;top:10%;height:30%;width:6%;border-radius:6px;pointer-events:none;background:rgba(255,255,255,.25)}
+.tube.sel{transform:translateY(-26px);filter:drop-shadow(0 0 10px rgba(255,230,120,.8))}
+/* そろった試験管にはコルクのふた */
+.cork{position:absolute;z-index:5;left:12%;right:12%;top:-15px;height:17px;border-radius:7px 7px 4px 4px;
+  background:linear-gradient(90deg,#9a6232,#d9a066 35%,#f0c08a 50%,#c88a4f 70%,#8f5a2c);box-shadow:0 2px 3px rgba(0,0,0,.35);animation:corkin .35s cubic-bezier(.3,1.6,.6,1)}
+@keyframes corkin{from{transform:translateY(-22px);opacity:0}to{transform:none;opacity:1}}
+.stream{position:fixed;z-index:24;width:6px;border-radius:3px;pointer-events:none;transform-origin:top;animation:stream .32s ease-out forwards}
+@keyframes stream{0%{transform:scaleY(0);opacity:1}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
 .tube.shake{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
@@ -69,10 +118,16 @@ button{font:inherit;cursor:pointer}
 @keyframes boom{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}30%{transform:translate(-50%,-50%) scale(1.3);opacity:1}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
 .smoke{width:var(--sz,22px);height:var(--sz,22px);border-radius:50%;background:rgba(170,160,160,.75);animation:smoke .7s ease-out forwards}
 @keyframes smoke{0%{transform:translate(-50%,-50%) scale(.4);opacity:.9}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.8);opacity:0}}
-.tube.flash .glass{box-shadow:0 0 14px 4px rgba(255,220,90,.9)}
+.tube.flash{filter:drop-shadow(0 0 14px rgba(255,220,90,1))}
 </style>
 </head>
 <body>
+<div id="bgwrap" aria-hidden="true">
+  <div id="bgimg"></div>
+  <div id="moonlight"></div>
+  <div id="motes"></div>
+  <div id="vignette"></div>
+</div>
 <div id="app">
 
 <!-- ホーム -->
@@ -81,8 +136,9 @@ button{font:inherit;cursor:pointer}
   <button class="lang snd" id="sndHome">🔊</button>
   <div class="title">
     <div class="duo"><img src="img/jenny.webp" alt="ジェニー"><img src="img/jene.webp" alt="ジーン"></div>
-    <h1 data-t="title"></h1>
+    <div class="plate"><h1 data-t="title"></h1>
     <p data-t="sub"></p>
+    <div class="potcount" id="potCount"></div></div>
   </div>
   <div style="margin-top:14px">
     <button class="btn" id="playBtn"></button>
@@ -100,7 +156,23 @@ button{font:inherit;cursor:pointer}
     <div class="stat"><span id="gMoves"></span><br><span id="gTime"></span></div>
   </div>
   <div class="talk"><img id="talkImg" src="img/jenny-face.webp" alt=""><div class="bub" id="talk"></div></div>
-  <div id="board"></div>
+  <div id="stage">
+    <div id="flaskBox">
+      <svg id="flask" viewBox="0 0 120 140" aria-hidden="true">
+        <defs>
+          <clipPath id="fclip"><path d="M50 6 H70 V48 A44 44 0 1 1 50 48 Z"/></clipPath>
+          <radialGradient id="fglass" cx="35%" cy="55%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#cfe2ff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></radialGradient>
+          <linearGradient id="fshade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".35" stop-color="#fff" stop-opacity=".15"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+        </defs>
+        <g clip-path="url(#fclip)"><g id="flayers"></g><rect x="0" y="0" width="120" height="140" fill="url(#fshade)"/><g id="fbubbles"></g></g>
+        <path d="M50 6 H70 V48 A44 44 0 1 1 50 48 Z" fill="url(#fglass)" stroke="rgba(255,255,255,.75)" stroke-width="2.2"/>
+        <ellipse cx="60" cy="6" rx="14" ry="3.5" fill="rgba(255,255,255,.9)" stroke="rgba(180,200,255,.8)"/>
+        <path d="M34 70 Q28 92 38 112" stroke="rgba(255,255,255,.75)" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="60" cy="134" rx="34" ry="4" fill="rgba(0,0,0,.25)"/>
+      </svg>
+      <div id="potName"></div>
+    </div>
+    <div id="board"></div></div>
   <div class="tools">
     <button class="tool" id="undoBtn"><b>↶</b><span id="undoTxt"></span></button>
     <button class="tool" id="hintBtn"><b>💡</b><span id="hintTxt"></span></button>
@@ -128,23 +200,34 @@ button{font:inherit;cursor:pointer}
 (function(){
 'use strict';
 var CAP = 4;
-var COLORS = ['#ef4b5f','#3d8bff','#f7c531','#3cc47c','#a259e6','#ff8a3d','#38c9d6','#ff7fbf','#8b5a3c','#9aa5b1','#1f3b8f','#b6e04a'];
+var COLORS = ['#ff3b5c','#2f86ff','#ffc61a','#16c76b','#a24dff','#ff7a1a','#14d2e6','#ff5cb8','#9c6a3f','#c9d3df','#3f4bd8','#a6e22e'];
+function hex2rgb(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
+function mix(h,w,amt){var c=hex2rgb(h);return 'rgb('+c.map(function(v,i){return Math.round(v+(w[i]-v)*amt);}).join(',')+')';}
+// 液体を円柱っぽく見せるグラデーション
+function liquidBg(h){var dk=mix(h,[0,0,0],.38),lt=mix(h,[255,255,255],.35);
+  return 'linear-gradient(90deg,'+dk+' 0%,'+h+' 22%,'+lt+' 42%,'+h+' 62%,'+dk+' 100%)';}
 
 // ===== 言語 =====
 var T = {
- ja:{title:'キツネのカラーラボ',sub:'色をそろえる試験管パズル',play:'ステージ',daily:'今日のパズル',dailySub:'みんな同じ問題・ランキングは準備中',proto:'試作版です。進み具合はこの端末に保存されます。',
+ ja:{title:'キツネのカラーラボ',sub:'色を集めて、魔法のポーションを作ろう！',play:'ステージ',daily:'今日のパズル',dailySub:'みんな同じ問題・ランキングは準備中',proto:'試作版です。進み具合はこの端末に保存されます。',
    level:'ステージ',moves:'手数',undo:'もどす',hint:'ヒント',add:'試験管',restart:'やり直し',clear:'クリア！',next:'次のステージ',home:'ホームへ',again:'もう一回',
    hi:['色を1つの試験管にそろえてね！','上の色が同じなら、注げるよ','空の試験管をうまく使ってね'],
    hiJene:['今日のパズルだよ！みんな同じ問題なんだ','少ない手数をめざそう！','落ち着いて、上の色から考えよう'],
    done:['やった！1本完成！','キラキラだね！','いい調子！'],boomMsg:['わっ、あわあわ！そこには注げないよ','ボカン！同じ色の上にしか注げないよ'],
+   adj:['ほしぞら','にじいろ','ゆめみる','きらきら','月あかり','森の','ふわふわ','ひだまり','雪どけ','流れ星','虹かけ','夜明け'],noun:['ポーション','しずく','エリクサー','シロップ'],
+   potion:function(a,n){return a+(a.slice(-1)==='の'?'':'の')+n;},made:function(p){return '「'+p+'」ができた！';},potCount:function(n){return '集めたポーション：'+n+'こ';},
+   brewing:function(p){return 'つくっているもの：'+p;},
    noPour:'そこには注げないよ','hintMsg':'この2本を見てみて！','stuck':'動かせる手がないみたい…「もどす」か「やり直し」を使ってね',
    noHint:'ヒントが見つからないよ。少しもどしてみて',winMsg:'すごい！完ぺきな実験だね！',
    res:function(m,t){return m+'手・'+t},best:function(m,t){return '今日のベスト：'+m+'手・'+t},newBest:'自己ベスト更新！',dailyT:function(d){return '今日のパズル '+d}},
- en:{title:"Kitsune Color Lab",sub:'A test-tube color sorting puzzle',play:'Levels',daily:"Today's Puzzle",dailySub:'Same puzzle for everyone · Rankings coming soon',proto:'Prototype. Progress is saved on this device.',
+ en:{title:"Kitsune Color Lab",sub:'Sort colors and brew magic potions!',play:'Levels',daily:"Today's Puzzle",dailySub:'Same puzzle for everyone · Rankings coming soon',proto:'Prototype. Progress is saved on this device.',
    level:'Level',moves:'Moves',undo:'Undo',hint:'Hint',add:'Tube',restart:'Restart',clear:'Clear!',next:'Next level',home:'Home',again:'Play again',
    hi:['Sort each color into its own tube!','You can pour onto the same color.','Empty tubes are your best friends.'],
    hiJene:["It's today's puzzle — same one for everyone!",'Aim for as few moves as possible!','Stay calm and start from the top colors.'],
    done:['Yay! One tube done!','Sparkly!','Nice work!'],boomMsg:["Whoa, bubbles! Can't pour there.",'Kaboom! Only onto the same color.'],
+   adj:['Starry','Rainbow','Dreamy','Sparkle','Moonlight','Forest','Fluffy','Sunny','Snowmelt','Shooting Star','Skybridge','Dawn'],noun:['Potion','Drop','Elixir','Syrup'],
+   potion:function(a,n){return a+' '+n;},made:function(p){return p+' complete!';},potCount:function(n){return 'Potions collected: '+n;},
+   brewing:function(p){return 'Brewing: '+p;},
    noPour:"Can't pour there!",hintMsg:'Try these two tubes!',stuck:'No moves left… try Undo or Restart.',
    noHint:"I can't find a hint. Try undoing a bit.",winMsg:'Amazing! A perfect experiment!',
    res:function(m,t){return m+' moves · '+t},best:function(m,t){return "Today's best: "+m+' moves · '+t},newBest:'New personal best!',dailyT:function(d){return "Today's Puzzle "+d}}
@@ -227,10 +310,10 @@ function startGame(mode){
   var seed,spec;
   if(mode==='daily'){seed='daily-'+G.dateStr;spec={colors:8,empty:2};}
   else{G.lv=store.get('lv',1);seed='level-'+G.lv;spec=levelSpec(G.lv);}
-  G.start=generate(seed,spec);G.s=clone(G.start);G.hist=[];G.sel=-1;G.moves=0;G.undo=5;G.hint=3;G.added=false;G.over=false;
+  G.start=generate(seed,spec);G.potOrder=[];$('flayers').innerHTML='';$('flask').classList.remove('glow');G.s=clone(G.start);G.hist=[];G.sel=-1;G.moves=0;G.undo=5;G.hint=3;G.added=false;G.over=false;
   G.t0=Date.now();clearInterval(G.timer);G.timer=setInterval(tick,500);
   // ステージはジェニー、今日のパズルはジーン
-  G.chara=mode==='daily'?'jene':'jenny';
+  G.chara=mode==='daily'?'jene':'jenny';G.potName=potionName();
   $('talkImg').src='img/'+G.chara+'-face.webp';$('winImg').src='img/'+G.chara+'.webp';
   show('game');say(pick(mode==='daily'?t('hiJene'):t('hi')));render();
 }
@@ -309,25 +392,76 @@ function render(){
   b.style.maxWidth=(cols*(tw+gap))+'px';b.style.margin='0 auto';b.style.columnGap=gap+'px';
   b.style.setProperty('--tw',tw+'px');
   G.s.forEach(function(tb,i){
-    var d=document.createElement('div');d.className='tube'+(i===G.sel?' sel':'')+(uniformFull(tb)?' done':'');
+    var d=document.createElement('div');d.className='tube'+(i===G.sel?' sel':'');
     var g=document.createElement('div');g.className='glass';
-    tb.forEach(function(c){var sg=document.createElement('div');sg.className='seg';sg.style.background=COLORS[c];g.appendChild(sg);});
-    d.appendChild(g);d.addEventListener('click',function(){tap(i);});b.appendChild(d);
+    var lq=document.createElement('div');lq.className='liquid';
+    tb.forEach(function(c,k){var sg=document.createElement('div');sg.className='seg'+(k===tb.length-1?' surf':'');
+      sg.style.background=liquidBg(COLORS[c]);sg.style.setProperty('--hi',mix(COLORS[c],[255,255,255],.45));lq.appendChild(sg);});
+    g.appendChild(lq);d.appendChild(g);
+    ['shine','shine2','rim'].forEach(function(cl){var e=document.createElement('div');e.className=cl;d.appendChild(e);});
+    if(uniformFull(tb)){var ck=document.createElement('div');ck.className='cork';if(G.corked&&G.corked[i])ck.style.animation='none';d.appendChild(ck);}
+    d.addEventListener('click',function(){tap(i);});b.appendChild(d);
   });
+  G.corked=G.s.map(uniformFull);
+  if(G.start)renderFlask();
+}
+// 試験管を傾けて注ぐ動き
+function pourAnim(a,b,color,done){
+  var bd=$('board'),A=bd.children[a],B=bd.children[b];if(!A||!B){done();return;}
+  var ra=A.getBoundingClientRect(),rb=B.getBoundingClientRect(),right=rb.left>ra.left;
+  var lipX=right?rb.left+rb.width*0.15:rb.right-rb.width*0.15;   // 傾けた口がくる位置
+  var dx=(right?rb.left-ra.left-ra.width*0.55:rb.left-ra.left+ra.width*0.55),dy=rb.top-ra.top-ra.height*0.42;
+  var rot=right?58:-58;
+  var tf='translate('+dx+'px,'+dy+'px) rotate('+rot+'deg)';G._tilt=tf;
+  A.style.transformOrigin='50% 0';A.style.zIndex=10;A.style.transition='transform .22s ease-in';A.style.transform=tf;
+  setTimeout(function(){
+    var st=document.createElement('div');st.className='stream';st.style.background=liquidBg(color);
+    var x=rb.left+rb.width/2-3,y=rb.top-10;st.style.left=x+'px';st.style.top=y+'px';st.style.height=(rb.height*0.75)+'px';
+    document.body.appendChild(st);setTimeout(function(){st.remove();},360);
+    setTimeout(done,260);
+  },220);
+}
+function potionName(){var r=rng(hashStr((G.mode==='daily'?'d':'l')+(G.mode==='daily'?G.dateStr:G.lv)));
+  var A=t('adj'),N=t('noun');return t('potion')(A[Math.floor(r()*A.length)],N[Math.floor(r()*N.length)]);}
+// そろった色をフラスコにためる
+function renderFlask(){
+  var total=G.start.filter(function(x){return x.length;}).length,doneCols=[],fl=$('flayers');
+  G.s.forEach(function(tb){if(uniformFull(tb))doneCols.push(tb[0]);});
+  // 完成した順番を保つ
+  G.potOrder=(G.potOrder||[]).filter(function(c){return doneCols.indexOf(c)>=0;});
+  doneCols.forEach(function(c){if(G.potOrder.indexOf(c)<0)G.potOrder.push(c);});
+  var h=86/total,ns='http://www.w3.org/2000/svg',prev=fl.childNodes.length;
+  fl.innerHTML='';
+  G.potOrder.forEach(function(c,k){var r=document.createElementNS(ns,'rect');r.setAttribute('x','0');r.setAttribute('width','120');
+    r.setAttribute('y',String(136-h*(k+1)));r.setAttribute('height',String(h+0.6));r.setAttribute('fill',COLORS[c]);
+    r.setAttribute('class','flayer'+(k>=prev?' new':''));fl.appendChild(r);});
+  // 中の泡
+  var fb=$('fbubbles');fb.innerHTML='';
+  if(G.potOrder.length){for(var k=0;k<5;k++){var c=document.createElementNS(ns,'circle');c.setAttribute('cx',String(36+Math.random()*48));
+    c.setAttribute('cy',String(130-Math.random()*10));c.setAttribute('r',String(1.5+Math.random()*2.5));c.setAttribute('fill','rgba(255,255,255,.7)');
+    c.setAttribute('class','fb');c.style.animationDelay=(Math.random()*1.6)+'s';fb.appendChild(c);}}
+  $('potName').textContent=t('brewing')(G.potName);
 }
 function shake(i){var el=$('board').children[i];if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
 
 // ===== 操作 =====
 function tap(i){
-  if(G.over)return;
+  if(G.over||G.busy)return;
   if(G.sel<0){ if(G.s[i].length){G.sel=i;render();Snd.select();} return; }
   if(G.sel===i){G.sel=-1;render();return;}
   if(canPour(G.s,G.sel,i)){
-    var wasDone=uniformFull(G.s[i]);
-    G.hist.push(clone(G.s));var poured=doPour(G.s,G.sel,i);G.moves++;G.sel=-1;render();Snd.pour(poured);
-    if(!wasDone&&uniformFull(G.s[i])){sparkle(i,COLORS[top(G.s[i])]);Snd.done();if(!solved(G.s))say(pick(t('done')));}
-    if(solved(G.s))return win();
-    if(!anyMove()){say(t('stuck'));fizz(i);Snd.fail();}
+    var from=G.sel,wasDone=uniformFull(G.s[i]),color=COLORS[top(G.s[from])];
+    G.busy=true;
+    pourAnim(from,i,color,function(){
+      G.hist.push(clone(G.s));var poured=doPour(G.s,from,i);G.moves++;G.sel=-1;
+      var tilt=G._tilt;render();Snd.pour(poured);
+      // 元の位置へもどるアニメーション
+      var el=$('board').children[from];if(el&&tilt){el.style.transformOrigin='50% 0';el.style.zIndex=10;el.style.transition='none';el.style.transform=tilt;void el.offsetWidth;el.style.transition='transform .28s ease-out';el.style.transform='';}
+      G.busy=false;
+      if(!wasDone&&uniformFull(G.s[i])){sparkle(i,COLORS[top(G.s[i])]);Snd.done();if(!solved(G.s))say(pick(t('done')));}
+      if(solved(G.s))return win();
+      if(!anyMove()){say(t('stuck'));fizz(i);Snd.fail();}
+    });
   }else{
     // 違う色の上や満杯の試験管に注ごうとした → 泡とボカン（空でない試験管は選び直し扱い）
     if(G.s[i].length&&G.s[i].length<CAP&&top(G.s[i])!==top(G.s[G.sel])||G.s[i].length===CAP){
@@ -361,7 +495,10 @@ function win(){
   }else{
     store.set('lv',G.lv+1);$('nextBtn').textContent=t('next');
   }
-  $('winBest').textContent=bestTxt;say(t('winMsg'));
+  $('flask').classList.add('glow');
+  var pots=store.get('potions',[]),pk=(G.mode==='daily'?'d':'l')+(G.mode==='daily'?G.dateStr:G.lv);
+  if(!pots.some(function(x){return x.k===pk;})){pots.push({k:pk,n:G.potName});store.set('potions',pots);}
+  $('winBest').textContent=(bestTxt?bestTxt+'　':'')+t('made')(G.potName);say(t('made')(G.potName));
   G.s.forEach(function(tb,i){if(tb.length)setTimeout(function(){sparkle(i,COLORS[tb[0]],true);},i*90);});
   setTimeout(function(){$('win').classList.add('show');confetti();Snd.win();},350+G.s.length*90);
 }
@@ -381,12 +518,24 @@ function homeText(){
   $('playBtn').innerHTML=t('play')+'<small>'+t('level')+' '+store.get('lv',1)+'</small>';
   $('dailyBtn').innerHTML=t('daily')+'<small>'+t('dailySub')+'</small>';
   $('langBtn').textContent=lang==='ja'?'English':'日本語';
+  $('potCount').textContent=t('potCount')(store.get('potions',[]).length);
 }
 $('sndHome').onclick=toggleSnd;$('sndGame').onclick=toggleSnd;
 $('langBtn').onclick=function(){lang=lang==='ja'?'en':'ja';store.set('lang',lang);homeText();};
 $('playBtn').onclick=function(){startGame('level');};
 $('dailyBtn').onclick=function(){startGame('daily');};
 homeText();sndIcon();
+(function(){
+  var m=$('motes');
+  for(var i=0;i<22;i++){var d=document.createElement('div');d.className='mote';var sz=3+Math.random()*6;
+    d.style.width=d.style.height=sz+'px';d.style.left=(Math.random()*100)+'%';d.style.top=(70+Math.random()*40)+'%';
+    d.style.setProperty('--d',(10+Math.random()*12)+'s');d.style.setProperty('--sx',((Math.random()-.5)*60)+'px');d.style.setProperty('--o',(.4+Math.random()*.5).toFixed(2));
+    d.style.animationDelay=(-Math.random()*20)+'s';m.appendChild(d);}
+  var root=document.documentElement;
+  function set(x,y){root.style.setProperty('--px',(x*14).toFixed(1)+'px');root.style.setProperty('--py',(y*10).toFixed(1)+'px');}
+  window.addEventListener('deviceorientation',function(e){if(e.gamma==null)return;set(Math.max(-1,Math.min(1,e.gamma/30)),Math.max(-1,Math.min(1,(e.beta-45)/30)));});
+  window.addEventListener('pointermove',function(e){set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1);});
+})();
 
 // テスト用に公開（ブラウザのコンソールから確認できるように）
 window.__JCL={generate:generate,solve:solve,levelSpec:levelSpec,G:G,tap:tap};
