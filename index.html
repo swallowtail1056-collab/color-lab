@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>キツネのカラーラボ｜Kitsune Color Lab</title>
-<link rel="icon" href="img/jenny-face.webp">
+<link rel="icon" href="jenny-face.webp">
 <style>
 :root{--bg:#fdf3ea;--ink:#3b2a1e;--muted:#7a6656;--pink:#f07aa6;--pink-d:#d9548a;--line:#efdccc;--glass:rgba(255,255,255,.55)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -12,7 +12,7 @@ html,body{margin:0;height:100%;background:#2a2050;color:var(--ink);font-family:"
 #app{max-width:560px;margin:0 auto;min-height:100%;padding:env(safe-area-inset-top) 14px 20px;position:relative;z-index:1}
 /* 背景：パララックスで奥行きを出す */
 #bgwrap{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-#bgimg{position:absolute;inset:-6%;background:url(img/lab-bg.webp) center/cover no-repeat;transform:translate3d(var(--px,0),var(--py,0),0) scale(1.04);transition:transform .25s ease-out;animation:drift 18s ease-in-out infinite alternate}
+#bgimg{position:absolute;inset:-6%;background:url(lab-bg.webp) center/cover no-repeat;transform:translate3d(var(--px,0),var(--py,0),0) scale(1.04);transition:transform .25s ease-out;animation:drift 18s ease-in-out infinite alternate}
 @keyframes drift{from{background-position:48% 50%}to{background-position:52% 48%}}
 #moonlight{position:absolute;left:10%;right:10%;top:4%;height:55%;background:radial-gradient(ellipse at 50% 22%,rgba(255,240,190,.32),rgba(200,170,255,.10) 40%,transparent 70%);mix-blend-mode:screen;animation:flick 6s ease-in-out infinite;transform:translate3d(calc(var(--px,0)*.5),calc(var(--py,0)*.5),0)}
 @keyframes flick{0%,100%{opacity:.75}50%{opacity:1}}
@@ -135,7 +135,7 @@ button{font:inherit;cursor:pointer}
   <button class="lang" id="langBtn">English</button>
   <button class="lang snd" id="sndHome">🔊</button>
   <div class="title">
-    <div class="duo"><img src="img/jenny.webp" alt="ジェニー"><img src="img/jene.webp" alt="ジーン"></div>
+    <div class="duo"><img src="jenny.webp" alt="ジェニー"><img src="jene.webp" alt="ジーン"></div>
     <div class="plate"><h1 data-t="title"></h1>
     <p data-t="sub"></p>
     <div class="potcount" id="potCount"></div></div>
@@ -155,7 +155,7 @@ button{font:inherit;cursor:pointer}
     <button class="sndg" id="sndGame">🔊</button>
     <div class="stat"><span id="gMoves"></span><br><span id="gTime"></span></div>
   </div>
-  <div class="talk"><img id="talkImg" src="img/jenny-face.webp" alt=""><div class="bub" id="talk"></div></div>
+  <div class="talk"><img id="talkImg" src="jenny-face.webp" alt=""><div class="bub" id="talk"></div></div>
   <div id="stage">
     <div id="flaskBox">
       <svg id="flask" viewBox="0 0 120 140" aria-hidden="true">
@@ -185,7 +185,7 @@ button{font:inherit;cursor:pointer}
 
 <div class="modal" id="win">
   <div class="card">
-    <img id="winImg" src="img/jenny.webp" alt="">
+    <img id="winImg" src="jenny.webp" alt="">
     <h2 data-t="clear"></h2>
     <div class="res" id="winRes"></div>
     <div class="best" id="winBest"></div>
@@ -314,7 +314,7 @@ function startGame(mode){
   G.t0=Date.now();clearInterval(G.timer);G.timer=setInterval(tick,500);
   // ステージはジェニー、今日のパズルはジーン
   G.chara=mode==='daily'?'jene':'jenny';G.potName=potionName();
-  $('talkImg').src='img/'+G.chara+'-face.webp';$('winImg').src='img/'+G.chara+'.webp';
+  $('talkImg').src=''+G.chara+'-face.webp';$('winImg').src=''+G.chara+'.webp';
   show('game');say(pick(mode==='daily'?t('hiJene'):t('hi')));render();
 }
 function tick(){ if(!G.over) $('gTime').textContent=fmt(Date.now()-G.t0); }
